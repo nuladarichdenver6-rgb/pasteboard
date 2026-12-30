@@ -29,6 +29,7 @@ textarea,input[type=search]{font:inherit;color:inherit;width:100%;border:0;backg
 .head{justify-content:space-between;margin-bottom:14px}
 h2{font-size:24px;margin:0}
 #find{width:min(100%,300px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+#lock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:20px}#lock label{display:block;font-weight:700;font-size:18px;margin-bottom:12px}#words{font:inherit;color:inherit;flex:1 1 240px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:none}#wrong{margin:12px 0 0;font-weight:500}
 #list{display:grid;gap:14px}
 article{padding:16px 18px 12px}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:hidden}
@@ -42,17 +43,23 @@ time{color:var(--soft);font-size:14px}
 #none{padding:36px 0;font-size:18px;margin:0}
 </style></head><body><main>
 <h1>My pasteboard</h1>
-<section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
+<form id="lock" hidden><label for="words">Type your secret words to open your pasteboard</label>
+<div class="row"><input id="words" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="five words, with spaces"><button class="main">Open</button></div>
+<p id="wrong" class="bad" role="alert" hidden>Those words did not match. Check the spelling and try again.</p></form>
+<div id="app"><section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
 <div class="row"><button id="pick" disabled>Add a file</button><button id="save" class="main" disabled>Save</button></div>
 <input id="file" type="file" multiple hidden></section>
 <p id="msg" role="status">Connecting…</p>
 <div class="row head"><h2 id="count">Saved</h2><input id="find" type="search" aria-label="Search saved items" placeholder="Search"></div>
-<div id="list"></div><p id="none" hidden></p>
+<div id="list"></div><p id="none" hidden></p></div>
 </main><script>
 {
 const $=i=>document.getElementById(i);
 const API='https://qjpwnioujfqwkjnhjbkk.supabase.co/functions/v1/board';
-const key=new URLSearchParams(location.hash.slice(1)).get('k')||'';
+// The secret after # is either words (any case, spaces or hyphens) or the older k=... form.
+const tidy=v=>v.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean).join('-');
+let frag=location.hash.slice(1);try{frag=decodeURIComponent(frag)}catch{}
+const key=frag.startsWith('k=')?frag.slice(2):tidy(frag);
 const draft=$('draft'),list=$('list'),cards=new Map();
 let items=[],busy=false,ready=false,edit=null,msgT,rev='',full=0,loading=null,down=false;
 async function api(body){
@@ -147,8 +154,12 @@ function draw(){
   $('none').hidden=!ready||shown>0;$('none').textContent=q?'Nothing matches that search.':'Nothing saved yet. Your first paste will show up here.';
 }
 // Ask the server for changes; it answers "same" when nothing is new.
+function lock(){
+  if(!$('lock').hidden)return;
+  ready=false;sync();$('app').hidden=true;$('lock').hidden=false;$('wrong').hidden=!key;$('words').focus();
+}
 async function pull(){
-  if(!key)return fail({code:'key'});
+  if(!key)return lock();
   const fresh=Date.now()-full>6*36e5; // file links last a day, so renew them well before that
   try{const r=await api({do:'list',rev:fresh?'':rev});
     if(!r.same){rev=r.rev;full=Date.now();
@@ -156,12 +167,14 @@ async function pull(){
         if(x.preview!=null){d.text=x.preview;d.long=x.chars>20000}return{id:x.id,d,doc:d}})}
     if(!ready||down){ready=true;down=false;say('')}
     sync();draw()}
-  catch(e){if(e?.code==='key'){ready=false;sync();return fail(e)}
+  catch(e){if(e?.code==='key')return lock()
     if(!down){down=true;say('Cannot reach your saved items right now. Still trying.',true)}}
 }
 const load=async()=>{while(loading)await loading;loading=pull().finally(()=>loading=null);return loading};
 draft.oninput=()=>{store(draft.value);sync()};
 draft.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}};
+$('lock').onsubmit=e=>{e.preventDefault();const w=tidy($('words').value);if(!w)return;
+  if(w===key)$('wrong').hidden=false;else location.hash=w};
 $('save').onclick=save;$('find').oninput=draw;
 $('pick').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
@@ -172,7 +185,7 @@ document.addEventListener('dragleave',e=>{if(isF(e)&&--depth<=0){depth=0;over(fa
 document.addEventListener('dragover',e=>{if(isF(e))e.preventDefault()});
 document.addEventListener('drop',e=>{if(isF(e)){e.preventDefault();depth=0;over(false);addFiles([...e.dataTransfer.files])}});
 draft.value=store();sync();load();
-setInterval(()=>{if(!document.hidden&&!loading)load()},15000);
+setInterval(()=>{if(!document.hidden&&!loading&&$('lock').hidden)load()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 addEventListener('hashchange',()=>location.reload());
 addEventListener('beforeunload',e=>{if(edit||busy)e.preventDefault()});
