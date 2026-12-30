@@ -18,7 +18,30 @@ h1{font-size:clamp(25px,6.6vw,46px);line-height:1;margin:0;display:flex;flex-wra
 h1 span{display:flex;gap:2px}
 h1 i{font-style:normal;font-weight:700;padding:.16em .2em;min-width:1.02em;text-align:center;color:var(--c);background:var(--p);rotate:var(--r);box-shadow:2px 3px 0 #0004;transition:rotate .25s,translate .25s}
 h1 i:hover{rotate:0deg;translate:0 -6px}
-#sound{background:var(--paper)}
+#sound,#refresh{background:var(--paper)}#refresh{gap:8px;padding-inline:12px}#refresh svg{transition:rotate .6s cubic-bezier(.3,1.5,.5,1)}
+@media(hover:hover){#refresh:hover svg{rotate:-60deg}}#refresh.busy svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+.tabs{display:flex;gap:8px;border-bottom:2px solid var(--line)}.tabs button{border-radius:10px 10px 0 0;border-bottom:0;margin-bottom:-2px;opacity:.72}
+.tabs [aria-selected=true]{opacity:1;background:var(--paper);box-shadow:0 2px 0 var(--paper)}
+#board,#notes{padding-top:2px}
+#stickies{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 20px;align-items:start;padding-top:8px}
+#nonote{padding:30px 0;font-size:18px;margin:0}
+article.note{color:#17150a;background:var(--n);border:0;border-radius:3px 3px 26px 3px;padding:26px 14px 8px;box-shadow:4px 7px 0 #0003;rotate:var(--lean);transition:rotate .35s cubic-bezier(.22,1,.36,1),box-shadow .35s,background .3s}
+article.note:focus-within{rotate:0deg;box-shadow:6px 14px 26px #0005}
+article.note input,article.note textarea{font:inherit;color:inherit;background:none;border:0;border-radius:4px;width:100%;display:block;padding:6px;min-height:0;resize:none}
+article.note input{font-weight:700;font-size:20px}article.note textarea{min-height:120px;field-sizing:content;max-height:60vh;overflow:auto}
+article.note ::placeholder{color:#17150a;opacity:.62}
+.note .row{gap:2px;justify-content:space-between}.note button{min-height:44px;padding:6px 9px;border-color:transparent}
+.note .dots{gap:0;justify-content:flex-start}.note .dots button{width:36px;padding:0;justify-content:center}.note .dots button::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--d);border:2px solid #17150a66}.note .dots [aria-pressed=true]::before{border:3px solid #17150a}
+.note small{font-size:14px;margin-left:auto;padding-right:8px}
+dialog{border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog[open]{animation:stick .5s cubic-bezier(.22,1.2,.36,1)}dialog::backdrop{background:#0c0a00b8}
+#ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}#ways>*{justify-content:center}#ways a{color:inherit}
+/* refresh scene */
+#wipe .sun{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;border-radius:50%;background:repeating-conic-gradient(#ffd21f 0 12deg,#ffc400 12deg 24deg);will-change:transform}
+#wipe .disc{position:absolute;left:50%;top:50%;width:min(66vw,340px);height:min(66vw,340px);margin:calc(min(66vw,340px)/-2);border-radius:50%;background:#fff;border:4px solid #17150a;box-shadow:0 14px 0 #0003;will-change:transform}
+#wipe .ring{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}#wipe .ring b{position:absolute;width:26px;height:18px;margin:-9px -13px}
+#wipe{position:fixed;inset:0;z-index:8;overflow:hidden}#wipe i{position:absolute;left:-30%;width:160%;top:-20%;height:140%;will-change:transform}
+#wipe svg{position:absolute;left:50%;top:50%;width:min(46vw,230px);height:min(46vw,230px);margin:calc(min(46vw,230px)/-2);color:#17150a;will-change:transform}
+.plane{position:fixed;left:-32px;top:-32px;z-index:9;pointer-events:none;will-change:transform}.dot{position:fixed;width:6px;height:6px;border-radius:50%;background:#2f6bff;z-index:9;pointer-events:none;opacity:0}
 button,.b{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:none;color:inherit;cursor:pointer;transition:translate .22s cubic-bezier(.3,1.6,.5,1),background .25s,color .25s,border-color .25s,opacity .25s;display:inline-flex;align-items:center;text-decoration:none}
 button.main{background:var(--btn);color:var(--on);border-color:var(--btn);padding-inline:26px}
 @media(hover:hover){button:hover:not(:disabled),.b:hover{translate:0 -2px}}button:active:not(:disabled){translate:0 3px;transition-duration:.06s}
@@ -33,11 +56,11 @@ textarea,input[type=search]{font:inherit;color:inherit;width:100%;border:0;backg
 ::placeholder{color:var(--soft);opacity:1}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #pad .row{padding:12px;border-top:2px solid var(--line);justify-content:space-between}
-#msg{min-height:26px;margin:10px 0 22px;font-weight:500}
+#msg{min-height:26px;margin:10px 0 12px;font-weight:500}
 .bad{color:var(--bad)}
-.head{justify-content:space-between;margin-bottom:14px}
+.head{justify-content:space-between;margin-bottom:14px}#board .head{margin-top:26px}
 h2{font-size:24px;margin:0}
-#find{width:min(100%,300px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+#find,#nfind{width:min(100%,300px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
 #list{display:grid;gap:26px;padding-top:8px}
 article{padding:24px 18px 12px;position:relative;box-shadow:4px 5px 0 #0002}
 article::before{content:"";position:absolute;top:-11px;left:var(--x,42%);width:92px;height:24px;background:var(--tape,#ff9ecb);opacity:.88;rotate:var(--tilt,-3deg);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
@@ -80,13 +103,19 @@ time{color:var(--soft);font-size:14px}
 #none{padding:36px 0;font-size:18px;margin:0}
 </style></head><body><main>
 <div id="dim"></div><canvas id="back" aria-hidden="true"></canvas><canvas id="front" aria-hidden="true"></canvas>
-<div class="row top"><h1 id="title" aria-label="My pasteboard">My pasteboard</h1><button id="sound" type="button" aria-pressed="true">Sound on</button></div>
+<div class="row top"><h1 id="title" aria-label="My pasteboard">My pasteboard</h1><div class="row tools"><button id="refresh" type="button"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11A8 8 0 0 0 5.6 7.2L3.5 9.5M3.5 4v5.5H9"/><path d="M4 13a8 8 0 0 0 14.4 3.8l2.1-2.3M20.5 20v-5.5H15"/></g></svg>Refresh</button><button id="sound" type="button" aria-pressed="true">Sound on</button></div></div>
+<div class="tabs" role="tablist"><button id="tab-board" type="button" role="tab" aria-controls="board">Pasteboard</button><button id="tab-notes" type="button" role="tab" aria-controls="notes">Notes</button></div>
+<p id="msg" role="status">Connecting…</p>
+<div id="board" role="tabpanel" aria-labelledby="tab-board">
 <section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
 <div class="row"><button id="pick" disabled>Add a file</button><button id="save" class="main" disabled>Save</button></div>
 <input id="file" type="file" multiple hidden></section>
-<p id="msg" role="status">Connecting…</p>
 <div class="row head"><h2 id="count">Saved</h2><input id="find" type="search" aria-label="Search saved items" placeholder="Search"></div>
-<div id="list"></div><p id="none" hidden></p>
+<div id="list"></div><p id="none" hidden></p></div>
+<div id="notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+<div class="row head"><button id="add" class="main" type="button" disabled>New note</button><input id="nfind" type="search" aria-label="Search notes" placeholder="Search notes"></div>
+<div id="stickies"></div><p id="nonote" hidden></p></div>
+<dialog id="send" aria-labelledby="sendh"><h2 id="sendh">Send to someone</h2><p id="sendnote"></p><div id="ways"></div><form method="dialog"><button>Close</button></form></dialog>
 </main><script>
 {
 const $=i=>document.getElementById(i);
@@ -166,6 +195,11 @@ const snd=(()=>{
     unfold(t){hiss(t,.34,.3,700,.7,4600);hiss(t+.12,.1,.16,3000,2)},
     wind(t){tone(150,t,.3,.16,'sine',.12,95);hiss(t,.26,.12,1800,.8,500)},
     air(t){hiss(t,.12,.1,900,1,2200)},
+    spin(t){for(let i=0;i<4;i++)hiss(t+i*.1,.34,.24,420+i*160,.8,3400+i*500);tone(150,t,.9,.16,'sine',.2,430)},
+    fresh(t){hiss(t,.4,.24,4200,.8,700);[60,67,72,76,79,84].forEach((n,i)=>tone(hz(n),t+.08+i*.065,.6,.1,'triangle',.004,0,1))},
+    plane(t){hiss(t,1.3,.26,500,1.1,3800);tone(300,t,.5,.07,'sine',.08,760);tone(760,t+.5,.5,.06,'sine',.05,420);tone(420,t+.95,.5,.06,'sine',.05,1100);[79,84,91].forEach((n,i)=>tone(hz(n),t+1.15+i*.07,.5,.07,'sine',.004,0,1))},
+    note(t){hiss(t,.12,.24,1500,1,5000);tone(150,t+.09,.12,.26,'sine',.003,75);tone(hz(79),t+.12,.35,.1,'triangle',.004,0,1)},
+    tab(t){hiss(t,.14,.2,1100,.9,3600);tone(420,t,.1,.1,'triangle',.003,560)},
     oops(t){tone(220,t,.18,.14,'triangle',.005,170);tone(165,t+.15,.28,.14,'triangle',.005,120)}
   };
   const label=()=>{$('sound').textContent=on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',on)};label();
@@ -209,7 +243,7 @@ const svg=(w,h,inner,cls)=>{const t=document.createElement('template');t.innerHT
 const PENCIL='<g transform="rotate(45 56 56)"><path d="M46 8h20v66H46z" fill="#ff8a1f"/><path d="M46 8h7v66h-7z" fill="#ffb35c"/><path d="M60 8h6v66h-6z" fill="#d9660a"/><path d="M46 74h20L56 100z" fill="#f6d9a8"/><path d="M52.5 91h7L56 100z" fill="#17150a"/><path d="M46-2h20v10H46z" fill="#c9ccd1"/><path d="M46-6q0-9 10-9t10 9v5H46z" fill="#ff7fb5"/></g>';
 
 // ---------- Delete scene: lights down, crumple, throw, bin. Tap or Esc skips it ----------
-function toss(card){
+function toss(card,src=card){
   if(calm.matches||!card.animate||$('scene'))return;
   const R=(a,z)=>a+Math.random()*(z-a),W=innerWidth,H=innerHeight,box=card.getBoundingClientRect();
   const w=box.width,h=Math.max(w*.5,Math.min(box.height,340)),cx=W/2,cy=H*.42,fit=Math.min(1,W*.86/w,H*.5/h,620/w);
@@ -233,7 +267,7 @@ function toss(card){
   // a short message unfolds into a full sheet first, so there is paper to crumple
   go(paper,{clipPath:[`inset(-20px -20px ${Math.max(0,h-box.height)}px -20px)`,'inset(-20px)']},{duration:380,easing:'ease-out'});at(470,()=>paper.getAnimations().forEach(a=>a.effect.getKeyframes()[0].clipPath&&a.cancel()));
   go(paper,{transform:['none',`translate(${mx}px,${my}px) scale(${fit}) rotate(-2deg)`]},{duration:480,easing:'cubic-bezier(.3,.8,.3,1)'});
-  const E='cubic-bezier(.55,0,.25,1)',C=W<600?4:6,L=4,tw=w/C,th=h/L,copy=card.cloneNode(true);copy.className='';copy.style.width=w+'px';copy.style.height=h+'px';
+  const E='cubic-bezier(.55,0,.25,1)',C=W<600?4:6,L=4,tw=w/C,th=h/L,copy=src.cloneNode(true),skin=getComputedStyle(card).backgroundColor;copy.className='';copy.style.background=skin;copy.style.width=w+'px';copy.style.height=h+'px';
   copy.querySelectorAll('.stamp,.foot .row').forEach(n=>n.remove());copy.querySelectorAll('video').forEach(v=>{v.controls=false;v.preload='none'});
   for(let y=0;y<L;y++)for(let x=0;x<C;x++){
     const t=mk('tile',paper,`left:${x*tw}px;top:${y*th}px;width:${tw+.6}px;height:${th+.6}px`),n=copy.cloneNode(true);n.style.left=-x*tw+'px';n.style.top=-y*th+'px';t.append(n);
@@ -245,7 +279,7 @@ function toss(card){
   }
   at(60,()=>snd.play('unfold'));for(const m of[600,960,1330])at(m,()=>snd.play('crunch'));
   // the paper ball, facets lit from the upper left
-  const rgb=(getComputedStyle(card).backgroundColor.match(/[\d.]+/g)||[255,255,255]).map(Number),base=rgb[0]<128?[176,162,104]:[252,249,240];
+  const rgb=(getComputedStyle(card).backgroundColor.match(/[\d.]+/g)||[255,255,255]).map(Number),base=rgb[0]<128?[176,162,104]:rgb.slice(0,3);
   const O=[...Array(13)].map((_,i)=>{const a=i/13*6.283,q=R(40,50);return[52+Math.cos(a)*q,52+Math.sin(a)*q]}),I=[...Array(7)].map((_,i)=>{const a=i/7*6.283+.3,q=R(17,27);return[52+Math.cos(a)*q,52+Math.sin(a)*q]}),mid=[R(46,58),R(46,58)];
   const face=(...p)=>{const gx=p.reduce((s,v)=>s+v[0],0)/p.length,gy=p.reduce((s,v)=>s+v[1],0)/p.length,l=Math.max(.5,Math.min(1,.86-(gx+gy-104)/210+R(-.13,.13))),c=`rgb(${base.map(v=>Math.round(v*l))})`;return`<path d="M${p.map(v=>v.map(n=>n.toFixed(1)).join(' ')).join('L')}Z" fill="${c}" stroke="${c}"/>`};
   const near=o=>I.reduce((b,v)=>Math.hypot(v[0]-o[0],v[1]-o[1])<Math.hypot(b[0]-o[0],b[1]-o[1])?v:b);
@@ -274,6 +308,48 @@ function toss(card){
   at(hitAt,()=>{snd.play('bin');fx.burst(26,{left:bx+px,top:by+10},.75);bins.forEach(b=>b.animate([{transform:'none'},{transform:'rotate(7deg) scaleY(.95)'},{transform:'rotate(-5deg)'},{transform:'rotate(3deg)'},{transform:'rotate(-1deg)'},{transform:'none'}],{duration:760,easing:'ease-out'}))});
   at(hitAt+620,()=>{snd.unduck();sc.style.pointerEvents='none';go(sc,{opacity:[1,0]},{duration:520,easing:'ease-in-out'})});at(hitAt+1160,end);
   snd.duck();snd.play('hush');
+}
+// ---------- Refresh scene: sheets of paper sweep over the page, which comes back rebuilt ----------
+async function wipe(work){
+  if(calm.matches||!document.body.animate||$('scene')||$('wipe')){await work;return}
+  const w=document.createElement('div');w.id='wipe';w.ariaHidden='true';document.body.append(w);
+  const C=['#2f6bff','#ff9ecb','#ff5a3c','#ffd21f'],E='cubic-bezier(.65,0,.2,1)',sheets=C.map(c=>{const i=document.createElement('i');i.style.background=c;w.append(i);return i});
+  snd.play('spin');
+  const cover=sheets.map((i,k)=>i.animate({transform:['translateX(-125%) skewX(-14deg)','translateX(0) skewX(0deg)']},{duration:620,delay:k*95,easing:E,fill:'both'}).finished);
+  // inside the last sheet: turning sun rays, a paper disc, and scraps circling it
+  const put=c=>{const n=document.createElement('div');n.className=c;return n},sun=put('sun'),disc=put('disc'),ring=put('ring'),far=Math.min(innerWidth*.42,215);
+  sheets[3].style.overflow='hidden';sheets[3].append(sun);w.append(ring,disc);
+  for(let k=0;k<16;k++){const b=document.createElement('b');b.style.background=['#ff5a3c','#2f6bff','#ff9ecb','#fff'][k%4];ring.append(b);const a=k*22.5;
+    b.animate({transform:[`rotate(${a-140}deg) translateX(${far*3.4}px) rotate(0deg)`,`rotate(${a}deg) translateX(${far*(k%2?1:1.14)}px) rotate(${200+k*30}deg)`]},{duration:900,delay:420+k*18,easing:'cubic-bezier(.16,1,.3,1)',fill:'both'})}
+  sun.animate({transform:['rotate(0deg)','rotate(360deg)']},{duration:16000,iterations:Infinity});ring.animate({transform:['rotate(0deg)','rotate(-360deg)']},{duration:3600,iterations:Infinity});
+  disc.animate({transform:['scale(0)','scale(1.08)','scale(1)']},{duration:640,delay:400,easing:'ease-out',fill:'both'});
+  const icon=$('refresh').querySelector('svg').cloneNode(true);w.append(icon);
+  const spin=icon.animate([{transform:'scale(0) rotate(200deg)',easing:'cubic-bezier(.2,.9,.3,1)'},{transform:'scale(1) rotate(0deg)'}],{duration:760,delay:430,fill:'both'});
+  await Promise.all(cover);await spin.finished;
+  const loop=icon.animate({transform:['rotate(0deg)','rotate(-360deg)']},{duration:900,iterations:Infinity,easing:'cubic-bezier(.5,0,.5,1)'});
+  await Promise.all([work,new Promise(r=>setTimeout(r,820))]);
+  scrollTo(0,0);loop.effect.updateTiming({iterations:Math.floor((loop.currentTime||0)/900)+1});await loop.finished.catch(()=>{});
+  snd.play('fresh');disc.animate({transform:['scale(1)','scale(1.12)','scale(0)']},{duration:460,easing:'ease-in',fill:'both'});for(const b of ring.children)b.animate({opacity:[1,0],scale:[1,2.4]},{duration:420,easing:'ease-in',fill:'both'});
+  icon.animate({transform:['scale(1) rotate(0deg)','scale(1.18) rotate(-20deg)','scale(0) rotate(-260deg)']},{duration:480,easing:'ease-in',fill:'both'});
+  const show=[...document.querySelectorAll('#title i,#pad,#list article,#stickies article')].filter(n=>n.offsetParent&&n.getBoundingClientRect().top<innerHeight).slice(0,30);
+  show.forEach((n,k)=>n.animate([{transform:`translateY(60px) rotate(${k%2?5:-5}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:700,delay:380+k*38,easing:'cubic-bezier(.22,1.2,.36,1)',fill:'backwards'}));
+  await Promise.all(sheets.reverse().map((i,k)=>i.animate({transform:['translateX(0) skewX(0deg)','translateX(125%) skewX(-14deg)']},{duration:640,delay:170+k*95,easing:E,fill:'both'}).finished));
+  w.remove();fx.burst(30,$('title'),.8);
+}
+// ---------- Send scene: a paper plane loops once and leaves ----------
+function plane(from){
+  snd.play('plane');if(calm.matches||!from.animate)return;
+  const k=from.getBoundingClientRect(),W=innerWidth,H=innerHeight,x=k.left+k.width/2,y=k.top+k.height/2,R=Math.min(80,W*.17),cx=W*.52,cy=Math.min(H*.45,Math.max(R+40,y-R-90));
+  const P=[],q=(a,b,c,n)=>{for(let i=0;i<n;i++){const t=i/n;P.push([(1-t)**2*a[0]+2*t*(1-t)*b[0]+t*t*c[0],(1-t)**2*a[1]+2*t*(1-t)*b[1]+t*t*c[1]])}};
+  q([x,y],[cx-R*2.2,cy+R],[cx,cy+R],60);for(let i=0;i<90;i++){const a=i/90*2*Math.PI;P.push([cx+R*Math.sin(a),cy+R*Math.cos(a)])}q([cx,cy+R],[cx+W*.3,cy+R],[W+90,-90],80);
+  const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const at=d=>{let i=1;while(i<L.length-1&&L[i]<d)i++;const t=(d-L[i-1])/(L[i]-L[i-1]||1),a=P[i-1],b=P[i];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]},T=L.at(-1),N=90,D=1900,K=[];let old=0;
+  const g=svg(64,64,'<path d="M4 30L60 6 40 58 28 40Z" fill="#fff" stroke="#17150a" stroke-width="2" stroke-linejoin="round"/><path d="M28 40L60 6 22 34Z" fill="#cfd8ee"/><path d="M28 40L25 54 34 46Z" fill="#9fb2dd" stroke="#17150a" stroke-width="1.5" stroke-linejoin="round"/>','plane');
+  document.body.append(g);
+  for(let i=0;i<=N;i++){const t=i/N,d=T*(t*.55+t*t*.45),a=at(d),b=at(Math.min(T,d+4)),z=at(Math.max(0,d-4));let r=Math.atan2(b[1]-z[1],b[0]-z[0])*180/Math.PI+23;while(r-old>180)r-=360;while(r-old<-180)r+=360;old=r;
+    K.push({transform:`translate(${a[0]}px,${a[1]}px) rotate(${r}deg) scale(${.35+.75*Math.min(1,t*5)})`});
+    if(i%3===0&&i){const o=document.createElement('div');o.className='dot';o.style.cssText=`left:${a[0]-3}px;top:${a[1]-3}px`;document.body.append(o);o.animate({opacity:[0,.9,0],scale:[1,1,.3]},{duration:900,delay:D*t+40}).onfinish=()=>o.remove()}}
+  fx.burst(16,from,.6);g.animate(K,{duration:D,fill:'both'}).onfinish=()=>g.remove();
 }
 // ---------- Edit scene: pencil underline and a stamp once the change is saved ----------
 function inked(a){
@@ -318,7 +394,7 @@ async function save(){
   busy=false;sync();
 }
 async function addFiles(files){
-  if(!files.length)return;
+  if(!files.length)return;show('board');
   if(!ready||busy)return say(busy?'Still saving. Try again in a moment.':'Files cannot be added right now.',true);
   busy=true;sync();let n=0,err;
   for(const f of files){
@@ -332,6 +408,24 @@ async function addFiles(files){
   busy=false;sync();if(n)load();err?fail(err):say(n>1?n+' files saved':'Saved');
 }
 const whole=async d=>d.long?(await api({do:'get',id:d.id})).body:d.text;
+// Hands a message to the phone or computer's own share menu; a small menu of apps stands in where there is none.
+async function send(b,get){
+  if(b.off)return;b.off=true;setTimeout(()=>b.off=false,700);snd.play('tap');let m;
+  try{m=await get()}catch(e){return fail(e)}
+  if(navigator.share)try{await navigator.share(m.files?{files:m.files}:m.url?{title:m.title,url:m.url}:{text:m.text});say('Shared');return plane(b)}
+    catch(e){if(e.name==='AbortError')return} // closed the menu without choosing
+  const t=m.text||m.url,e=encodeURIComponent(t),fits=e.length<6000;
+  $('sendnote').textContent=(fits?'Pick how to send it.':'This is too long for the app links. Copy it, then paste it to the person.')+(m.url?' The link to this file works for one day.':'');
+  $('ways').replaceChildren(...(fits?[['Email','mailto:?body='+e],['Text message','sms:?&body='+e],['WhatsApp','https://wa.me/?text='+e],['Telegram','https://t.me/share/url?url='+(m.url?e:'%20')+(m.url?'':'&text='+e)]]:[]).map(([n,u])=>{const a=el('a','b',n);a.href=u;if(u[0]==='h'){a.target='_blank';a.rel='noopener noreferrer'}a.onclick=()=>{$('send').close();plane(b)};return a}),
+    btn('Copy it',async()=>{try{await navigator.clipboard.writeText(t);say('Copied!');snd.play('copy')}catch{fail()}$('send').close()}));
+  $('send').showModal();
+}
+async function parcel(d){
+  if(d.text!=null)return{text:await whole(d)};
+  if(!d.url)throw{};
+  if(navigator.canShare)try{const f=new File([await(await fetch(d.url)).blob()],d.name||'file',{type:d.type});if(navigator.canShare({files:[f]}))return{files:[f],url:d.url,title:d.name}}catch{}
+  return{url:d.url,title:d.name};
+}
 async function copy(d,b,a){
   try{ // Safari only allows a copy that starts inside the tap, so long text is handed over as a promise
     if(d.long&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':whole(d).then(t=>new Blob([t],{type:'text/plain'}))})]);
@@ -370,14 +464,15 @@ function card(id,d){
   else a.append(el('strong','',d.name));
   if(d.path&&!url)a.append(el('p','','This file cannot be shown right now.'));
   if(url){const o=el('a','b','Open');o.href=url;o.target='_blank';o.rel='noopener';acts.append(o)}
+  const sb=btn('Send',b=>send(b,()=>parcel(d)));d.text!=null?acts.insertBefore(sb,[...acts.children].find(n=>n.textContent==='Edit')):acts.append(sb);
   let t;acts.append(btn('Delete',async b=>{
     if(!t){b.textContent='Delete for good?';snd.play('arm');b.classList.add('bad');t=setTimeout(()=>{t=0;b.textContent='Delete';b.classList.remove('bad')},4000);return}
     clearTimeout(t);b.disabled=true;
-    try{await api({do:'delete',id});say('Deleted');toss(a);items=items.filter(i=>i.id!==id);draw();load()}catch(e){b.disabled=false;t=0;b.textContent='Delete';fail(e)}}));
+    try{await api({do:'delete',id});dead.add(id);say('Deleted');toss(a);items=items.filter(i=>i.id!==id);draw();load()}catch(e){b.disabled=false;t=0;b.textContent='Delete';fail(e)}}));
   const w=el('time','',new Date(d.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(d.edited?', edited':'')+(d.size?' · '+size(d.size):''));
   foot.append(w,acts);a.append(foot);return a;
 }
-let quiet=false,mine=0;const redo=id=>{cards.delete(id);quiet=true;draw();quiet=false};
+const dead=new Set();let quiet=false,mine=0;const redo=id=>{cards.delete(id);quiet=true;draw();quiet=false};
 function draw(){
   const was=new Map();if(drawn&&!calm.matches)for(const{n}of cards.values())if(n.isConnected&&!n.hidden)was.set(n,n.getBoundingClientRect().top);
   const q=$('find').value.trim().toLowerCase(),keep=new Set();let fresh=false,shown=0,prev=null;
@@ -401,14 +496,93 @@ function draw(){
   $('none').hidden=!ready||shown>0;$('none').textContent=q?'Nothing matches that search.':'Nothing saved yet. Your first paste will show up here.';
 }
 // Ask the server for changes; it answers "same" when nothing is new.
+
+// ---------- Notes: sticky notes that save themselves ----------
+const notes=new Map(),INK=['#ffe873','#ffb3d6','#a9c8ff','#ffbd8a','#ffffff'],nbox=$('stickies');
+const auto=n=>{if(!CSS.supports('field-sizing','content')){n.b.style.height='auto';n.b.style.height=n.b.scrollHeight+'px'}};
+const paint=n=>{n.node.style.setProperty('--n',INK[n.color]||INK[0]);[...n.dots.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n.color))};
+const stat=(n,t)=>n.s.textContent=t;
+async function keep(n){ // one save at a time per note; edits made meanwhile go in the next one
+  clearTimeout(n.t);if(n.saving||!n.dirty||n.gone)return;
+  if(!n.stored&&!n.h.value.trim()&&!n.b.value.trim()){n.dirty=false;return stat(n,'')}
+  n.saving=true;n.dirty=false;stat(n,'Saving…');
+  try{const r=await api({do:'note',id:n.id,title:n.h.value,body:n.b.value,color:n.color});n.at=Date.parse(r.updated_at);n.stored=true;n.touch=Date.now();stat(n,'Saved')}
+  catch{n.dirty=true;stat(n,'Not saved yet. Trying again.');n.t=setTimeout(()=>keep(n),4000)}
+  n.saving=false;if(n.gone)return api({do:'unnote',id:n.id}).catch(()=>{});
+  if(n.dirty&&!n.s.textContent.startsWith('Not'))keep(n);
+}
+const soon=(n,ms=700)=>{n.dirty=true;n.touch=Date.now();stat(n,'');clearTimeout(n.t);n.t=setTimeout(()=>keep(n),ms)};
+function addNote(d,top){
+  const n={id:d.id,color:d.color||0,at:Date.parse(d.updated_at)||0,touch:0,stored:!!d.updated_at},a=el('article','note'),hue=parseInt(d.id.slice(0,4),16);
+  a.style.cssText=`--lean:${(hue%5-2)*.6}deg;--x:${25+hue%30}%;--tilt:${hue%7-3}deg;--tape:#ffffffb0`;
+  n.node=a;n.h=el('input');n.h.type='text';n.h.maxLength=200;n.h.placeholder='Title';n.h.setAttribute('aria-label','Note title');n.h.value=d.title||'';
+  n.b=el('textarea');n.b.maxLength=50000;n.b.placeholder='Write a note';n.b.setAttribute('aria-label','Note text');n.b.value=d.body||'';
+  const snds=e=>{const k=e.inputType||'';snd.play(k==='insertFromPaste'?'paste':k.startsWith('delete')?'del':/Break/.test(k)?'enter':'pencil');auto(n);soon(n)};n.h.oninput=n.b.oninput=snds;
+  n.h.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();n.b.focus()}};
+  n.h.onblur=n.b.onblur=()=>{if(n.dirty)keep(n)};
+  n.dots=el('div','row dots');['Yellow','Pink','Blue','Orange','White'].forEach((c,i)=>{const b=btn('',()=>{n.color=i;paint(n);snd.play('tab');soon(n,250)});b.setAttribute('aria-label',c+' paper');b.style.setProperty('--d',INK[i]);n.dots.append(b)});
+  n.s=el('small');n.s.setAttribute('role','status');const line=el('div','row');line.append(n.dots,n.s);
+  const all=()=>[n.h.value.trim(),n.b.value].filter(Boolean).join('\n'),acts=el('div','row');let t;
+  const has=f=>b=>all().trim()?f(b):say('Write something in the note first.',true);
+  acts.append(btn('Copy',has(b=>copy({text:all()},b,a))),btn('Send',has(b=>send(b,async()=>({text:all()})))),btn('Delete',async b=>{
+    if(!t&&all().trim()){b.textContent='Delete for good?';snd.play('arm');t=setTimeout(()=>{t=0;b.textContent='Delete'},4000);return}
+    clearTimeout(t);b.disabled=true;
+    try{if(n.stored)await api({do:'unnote',id:n.id})}catch(e){t=0;b.disabled=false;b.textContent='Delete';return fail(e)}
+    n.gone=true;dead.add(n.id);clearTimeout(n.t);const full=all().trim();
+    if(full){const c=el('article');c.append(el('strong','',n.h.value),el('div','txt',n.b.value));say('Deleted');toss(a,c)}else snd.play('back');
+    notes.delete(n.id);glide(()=>a.remove());tally()}));
+  a.append(n.h,n.b,line,acts);paint(n);notes.set(n.id,n);top?nbox.prepend(a):nbox.append(a);auto(n);return n;
+}
+function glide(change){ // move the other notes to their new places smoothly
+  const was=new Map([...nbox.children].map(n=>[n,n.getBoundingClientRect()]));change();if(calm.matches)return;
+  for(const[n,p]of was){if(!n.isConnected)continue;const y=n.getBoundingClientRect(),dx=p.left-y.left,dy=p.top-y.top;if(Math.abs(dx)+Math.abs(dy)>1)n.animate({translate:[`${dx}px ${dy}px`,'0 0']},{duration:520,easing:'cubic-bezier(.22,1,.36,1)'})}
+}
+function tally(){
+  const q=$('nfind').value.trim().toLowerCase();let shown=0;
+  for(const n of notes.values()){const hit=!q||(n.h.value+' '+n.b.value).toLowerCase().includes(q)||n.node.contains(document.activeElement);n.node.hidden=!hit;if(hit)shown++}
+  $('tab-notes').textContent=notes.size?`Notes (${notes.size})`:'Notes';$('add').disabled=!ready;
+  $('nonote').hidden=!ready||shown>0;$('nonote').textContent=q?'No note matches that search.':'No notes yet. Tap New note to write your first one.';
+}
+function mergeNotes(rows,t0){ // t0: when this answer was asked for; anything touched here since then is newer
+  const seen=new Set();
+  rows.forEach(d=>{if(dead.has(d.id))return;seen.add(d.id);const n=notes.get(d.id),at=Date.parse(d.updated_at);
+    if(!n){const old=[...notes.values()].find(m=>m.stored&&m.made<Date.parse(d.created_at)),m=addNote(d);m.made=Date.parse(d.created_at);if(old)old.node.before(m.node);return}
+    n.made=Date.parse(d.created_at);
+    if(at<=n.at||n.dirty||n.saving||n.touch>t0||n.node.contains(document.activeElement))return;
+    n.at=at;n.h.value=d.title;n.b.value=d.body;n.color=d.color;paint(n);auto(n)});
+  for(const[id,n]of notes)if(!seen.has(id)&&n.stored&&!n.dirty&&!n.saving&&n.touch<t0&&!n.node.contains(document.activeElement)){clearTimeout(n.t);notes.delete(id);n.node.remove()}
+}
+const uuid=()=>crypto.randomUUID?.()||'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+$('add').onclick=()=>{let n;$('nfind').value='';glide(()=>{n=addNote({id:uuid(),color:notes.size%4},true)});n.made=Date.now();n.touch=Date.now();n.node.classList.add('new');snd.play('note');n.h.focus({preventScroll:true});tally()};
+$('nfind').oninput=()=>{snd.play('find');tally()};
+const unsaved=()=>[...notes.values()].some(n=>n.dirty||n.saving);
+addEventListener('pagehide',()=>{for(const n of notes.values())if(n.dirty&&(n.stored||n.h.value.trim()||n.b.value.trim()))fetch(API,{method:'POST',keepalive:true,headers:{'content-type':'application/json'},body:JSON.stringify({do:'note',id:n.id,title:n.h.value,body:n.b.value,color:n.color})}).catch(()=>{})});
+function show(t,loud){
+  for(const k of['board','notes']){const on=k===t;$(k).hidden=!on;$('tab-'+k).setAttribute('aria-selected',on);$('tab-'+k).tabIndex=on?0:-1}
+  try{localStorage.setItem('tab',t)}catch{}if(t==='notes')for(const n of notes.values())auto(n);
+  if(loud){snd.play('tab');if(!calm.matches)$(t).animate({opacity:[0,1],transform:[`translateX(${t==='notes'?40:-40}px)`,'none']},{duration:420,easing:'cubic-bezier(.22,1,.36,1)'})}
+}
+for(const k of['board','notes']){$('tab-'+k).onclick=()=>show(k,true);$('tab-'+k).onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const o=k==='board'?'notes':'board';show(o,true);$('tab-'+o).focus()}}}
+
+// ---------- Refresh ----------
+const VERSION=6; // raise with each release: Refresh reloads the page itself when a newer one is out
+$('refresh').onclick=async()=>{
+  const b=$('refresh');if(b.classList.contains('busy'))return;b.classList.add('busy');
+  let good=false,newer=false;
+  const work=(async()=>{rev='';await load();good=!down;
+    try{const h=await(await fetch(location.pathname,{cache:'no-store',signal:AbortSignal.timeout?.(5000)})).text();newer=+(h.match(/const VERSION=(\d+)/)?.[1]||0)>VERSION}catch{}
+    if(newer&&!edit&&!busy&&!unsaved())location.reload()})();
+  await wipe(work);b.classList.remove('busy');if(good)say('Everything is up to date');
+};
 async function pull(){
+  const t0=Date.now();
   const fresh=Date.now()-full>6*36e5; // file links last a day, so renew them well before that
   try{const r=await api({do:'list',rev:fresh?'':rev});
     if(!r.same){rev=r.rev;full=Date.now();
-      items=r.rows.map(x=>{const d={id:x.id,at:Date.parse(x.created_at),edited:x.edited_at,path:x.path,url:x.url,name:x.name,type:x.type||'',size:x.size};
-        if(x.preview!=null){d.text=x.preview;d.long=x.chars>20000}return{id:x.id,d,doc:d}})}
+      items=r.rows.filter(x=>!dead.has(x.id)).map(x=>{const d={id:x.id,at:Date.parse(x.created_at),edited:x.edited_at,path:x.path,url:x.url,name:x.name,type:x.type||'',size:x.size};
+        if(x.preview!=null){d.text=x.preview;d.long=x.chars>20000}return{id:x.id,d,doc:d}});mergeNotes(r.notes||[],t0)}
     if(!ready||down){ready=true;down=false;say('')}
-    sync();draw()}
+    sync();draw();tally()}
   catch(e){if(!down){down=true;say('Cannot reach your saved items right now. Still trying.',true)}}
 }
 const load=async()=>{while(loading)await loading;loading=pull().finally(()=>loading=null);return loading};
@@ -416,7 +590,7 @@ draft.oninput=e=>{const k=e.inputType||'';snd.play(k==='insertFromPaste'?'paste'
 draft.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}};
 $('save').onclick=save;$('find').oninput=()=>{snd.play('find');draw()};
 $('pick').onclick=()=>$('file').click();
-document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&b.id!=='sound'&&!/^(Copy|Copied|Save$|Edit|Delete|Cancel|Show)/.test(b.textContent))snd.play('tap')},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(b&&b.id!=='sound'&&!b.closest('.dots')&&!/^(Copy|Copied|Save$|Edit|Delete|Cancel|Show|Send|Refresh|New note|Notes|Pasteboard)/.test(b.textContent))snd.play('tap')},true);
 let hov;document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button:not(:disabled),a,h1 i');if(b&&b!==hov)snd.play('hover');hov=b});
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
 document.addEventListener('paste',e=>{const c=e.clipboardData,f=[...c.files];if(f.length&&!c.getData('text/plain')){e.preventDefault();addFiles(f)}});
@@ -425,9 +599,10 @@ document.addEventListener('dragenter',e=>{if(isF(e)){if(!depth++)snd.play('over'
 document.addEventListener('dragleave',e=>{if(isF(e)&&--depth<=0){depth=0;over(false)}});
 document.addEventListener('dragover',e=>{if(isF(e))e.preventDefault()});
 document.addEventListener('drop',e=>{if(isF(e)){e.preventDefault();depth=0;over(false);addFiles([...e.dataTransfer.files])}});
+{let t;try{t=localStorage.getItem('tab')}catch{}show(t==='notes'?t:'board')}
 draft.value=store();sync();load();
 setInterval(()=>{if(!document.hidden&&!loading)load()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-addEventListener('beforeunload',e=>{if(edit||busy)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(edit||busy||unsaved())e.preventDefault()});
 }
 </script></body></html>
