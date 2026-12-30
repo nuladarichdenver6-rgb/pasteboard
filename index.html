@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My pasteboard</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-title" content="Pasteboard">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1b1806);--ink:light-dark(#17150a,#fff6cf);--paper:light-dark(#fff,#2a260f);--soft:light-dark(#625c43,#c4ba8b);--line:light-dark(#17150a,#6d6433);--btn:light-dark(#17150a,#ffd21f);--on:light-dark(#fff,#17150a);--bad:light-dark(#b3200e,#ff9c8a);--link:light-dark(#0b4fc4,#9cc4ff)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:clamp(20px,4vw,44px) max(16px,4vw) 64px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
+button,.b{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button.main{background:var(--btn);color:var(--on);border-color:var(--btn);padding-inline:26px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+textarea,input[type=search]{font:inherit;color:inherit;width:100%;border:0;background:none;display:block}
+#pad,article{background:var(--paper);border:2px solid var(--line);border-radius:12px}
+#pad.over{outline:4px dashed var(--link);outline-offset:3px}
+#pad textarea{min-height:clamp(170px,32vh,320px);padding:20px;font-size:18px;resize:vertical;border-radius:10px}
+::placeholder{color:var(--soft);opacity:1}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#pad .row{padding:12px;border-top:2px solid var(--line);justify-content:space-between}
+#msg{min-height:26px;margin:10px 0 22px;font-weight:500}
+.bad{color:var(--bad)}
+.head{justify-content:space-between;margin-bottom:14px}
+h2{font-size:24px;margin:0}
+#find{width:min(100%,300px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+#list{display:grid;gap:14px}
+article{padding:16px 18px 12px}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:hidden}
+.open .txt{max-height:none}
+a{color:var(--link)}article .b{color:inherit}
+article img,article video{display:block;max-width:100%;max-height:520px;border-radius:6px}
+article textarea{min-height:180px;border:2px solid var(--line);border-radius:8px;padding:12px;resize:vertical}
+.foot{margin-top:12px;justify-content:space-between}
+.foot button,.foot .b{border-color:transparent;padding-inline:10px}.foot button:hover,.foot .b:hover{border-color:var(--line)}
+time{color:var(--soft);font-size:14px}
+#none{padding:36px 0;font-size:18px;margin:0}
+</style></head><body><main>
+<h1>My pasteboard</h1>
+<section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
+<div class="row"><button id="pick" disabled>Add a file</button><button id="save" class="main" disabled>Save</button></div>
+<input id="file" type="file" multiple hidden></section>
+<p id="msg" role="status">Connecting…</p>
+<div class="row head"><h2 id="count">Saved</h2><input id="find" type="search" aria-label="Search saved items" placeholder="Search"></div>
+<div id="list"></div><p id="none" hidden></p>
+</main><script>
+{
+const $=i=>document.getElementById(i);
+const API='https://qjpwnioujfqwkjnhjbkk.supabase.co/functions/v1/board';
+const key=new URLSearchParams(location.hash.slice(1)).get('k')||'';
+const draft=$('draft'),list=$('list'),cards=new Map();
+let items=[],busy=false,ready=false,edit=null,msgT,rev='',full=0,loading=null,down=false;
+async function api(body){
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-key':key},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error||'server'};return j;
+}
+const store=(v)=>{try{v===undefined?0:localStorage.setItem('draft',v);return localStorage.getItem('draft')||''}catch{return ''}};
+const say=(t,bad,keep)=>{clearTimeout(msgT);$('msg').textContent=t;$('msg').className=bad?'bad':'';if(!keep&&!bad)msgT=setTimeout(()=>$('msg').textContent='',4000)};
+const fail=e=>say(({key:'This link is not complete. Open your full secret link.',size:'That file is too big. The limit is 50 MB.',text:'That text is too long. The limit is about 5 million characters.'})[e?.code]||'That did not go through. Check your connection and try again.',true);
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const btn=(x,f)=>{const b=el('button','',x);b.type='button';b.onclick=()=>f(b);return b};
+const sync=()=>{$('save').disabled=!ready||busy||!draft.value.trim();$('pick').disabled=!ready||busy};
+const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function save(){
+  const raw=draft.value;if(!ready||busy||!raw.trim())return;
+  busy=true;sync();say('Saving…',0,1);
+  try{await api({do:'add',text:raw});
+    if(draft.value===raw){draft.value='';store('')}
+    say('Saved');load()}
+  catch(e){fail(e)}
+  busy=false;sync();
+}
+async function addFiles(files){
+  if(!files.length)return;
+  if(!ready||busy)return say(busy?'Still saving. Try again in a moment.':'Files cannot be added right now.',true);
+  busy=true;sync();let n=0,err;
+  for(const f of files){
+    say(`Uploading ${f.name||'picture'}…`,0,1);
+    try{if(f.size>52428800)throw{code:'size'};
+      const u=await api({do:'upload'}),type=f.type||'application/octet-stream';
+      const p=await fetch(u.url,{method:'PUT',headers:{'content-type':type},body:f});if(!p.ok)throw{};
+      await api({do:'file',path:u.path,name:f.name||'Picture',type});n++}
+    catch(e){err=e}
+  }
+  busy=false;sync();if(n)load();err?fail(err):say(n>1?n+' files saved':'Saved');
+}
+const whole=async d=>d.long?(await api({do:'get',id:d.id})).body:d.text;
+async function copy(d){
+  try{ // Safari only allows a copy that starts inside the tap, so long text is handed over as a promise
+    if(d.long&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':whole(d).then(t=>new Blob([t],{type:'text/plain'}))})]);
+    else await navigator.clipboard.writeText(await whole(d));
+    say('Copied')}
+  catch{say('Copying did not work. Select the text and copy it by hand.',true)}
+}
+function links(box,t){
+  let i=0;for(const m of t.matchAll(/https:\/\/[^\s<>"']+/g)){
+    const u=m[0].replace(/[.,;:!?)\]]+$/,'');box.append(t.slice(i,m.index));
+    const a=el('a','',u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';box.append(a);i=m.index+u.length}
+  box.append(t.slice(i));
+}
+function card(id,d){
+  const a=el('article'),foot=el('div','row foot'),acts=el('div','row');
+  if(edit?.id===id){
+    const t=el('textarea');t.id='edit';t.setAttribute('aria-label','Edit saved text');t.value=edit.text;t.oninput=()=>{edit.text=t.value};
+    acts.append(btn('Cancel',()=>{edit=null;redo(id)}),btn('Save changes',async b=>{
+      const v=t.value;if(!v.trim())return say('Write something first, or delete the item instead.',true);
+      b.disabled=true;try{await api({do:'edit',id,text:v});edit=null;say('Saved');redo(id);load()}catch(e){b.disabled=false;fail(e)}}));
+    a.append(t);foot.append(acts);a.append(foot);return a;
+  }
+  const url=d.url;
+  if(d.text!=null){
+    const x=el('div','txt');links(x,d.text+(d.long?'…':''));a.append(x);
+    if(d.text.length>900||d.text.split('\n').length>12)acts.append(btn('Show all',async b=>{if(d.long)try{const t=await whole(d);x.textContent='';links(x,t);d={...d,text:t,long:false}}catch(e){return fail(e)}b.textContent=a.classList.toggle('open')?'Show less':'Show all'}));
+    acts.append(btn('Copy',()=>copy(d)));
+    acts.append(btn('Edit',async()=>{let text;try{text=await whole(d)}catch(e){return fail(e)}const old=edit?.id;edit={id,text};if(old)redo(old);redo(id);$('edit').focus()}));
+  }else if(/^image\//.test(d.type)){const g=el('img');g.src=url;g.alt=d.name;g.loading='lazy';a.append(g)}
+  else if(/^video\//.test(d.type)){const v=el('video');v.src=url;v.controls=true;v.preload='metadata';a.append(v)}
+  else a.append(el('strong','',d.name));
+  if(d.path&&!url)a.append(el('p','','This file cannot be shown right now.'));
+  if(url){const o=el('a','b','Open');o.href=url;o.target='_blank';o.rel='noopener';acts.append(o)}
+  let t;acts.append(btn('Delete',async b=>{
+    if(!t){b.textContent='Delete for good?';b.classList.add('bad');t=setTimeout(()=>{t=0;b.textContent='Delete';b.classList.remove('bad')},4000);return}
+    clearTimeout(t);b.disabled=true;
+    try{await api({do:'delete',id});say('Deleted');load()}catch(e){b.disabled=false;t=0;b.textContent='Delete';fail(e)}}));
+  const w=el('time','',new Date(d.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(d.edited?', edited':'')+(d.size?' · '+size(d.size):''));
+  foot.append(w,acts);a.append(foot);return a;
+}
+const redo=id=>{cards.delete(id);draw()};
+function draw(){
+  const q=$('find').value.trim().toLowerCase(),keep=new Set();let shown=0,prev=null;
+  for(const{id,d,doc}of items){
+    keep.add(id);let c=cards.get(id);
+    if(!c||(c.doc!==doc&&edit?.id!==id&&JSON.stringify(c.d)!==JSON.stringify(d))){const n=card(id,d);c?.n.remove();c={n,d};cards.set(id,c)}
+    c.doc=doc;
+    const next=prev?prev.nextSibling:list.firstChild;if(next!==c.n)list.insertBefore(c.n,next);prev=c.n;
+    c.n.hidden=!!q&&edit?.id!==id&&!((d.text||'')+' '+(d.name||'')).toLowerCase().includes(q);
+    if(!c.n.hidden)shown++;
+  }
+  for(const[id,c]of cards)if(!keep.has(id))cards.delete(id);
+  while(prev?prev.nextSibling:list.firstChild)(prev?prev.nextSibling:list.firstChild).remove();
+  $('count').textContent=items.length?`Saved (${items.length})`:'Saved';
+  $('none').hidden=!ready||shown>0;$('none').textContent=q?'Nothing matches that search.':'Nothing saved yet. Your first paste will show up here.';
+}
+// Ask the server for changes; it answers "same" when nothing is new.
+async function pull(){
+  if(!key)return fail({code:'key'});
+  const fresh=Date.now()-full>6*36e5; // file links last a day, so renew them well before that
+  try{const r=await api({do:'list',rev:fresh?'':rev});
+    if(!r.same){rev=r.rev;full=Date.now();
+      items=r.rows.map(x=>{const d={id:x.id,at:Date.parse(x.created_at),edited:x.edited_at,path:x.path,url:x.url,name:x.name,type:x.type||'',size:x.size};
+        if(x.preview!=null){d.text=x.preview;d.long=x.chars>20000}return{id:x.id,d,doc:d}})}
+    if(!ready||down){ready=true;down=false;say('')}
+    sync();draw()}
+  catch(e){if(e?.code==='key'){ready=false;sync();return fail(e)}
+    if(!down){down=true;say('Cannot reach your saved items right now. Still trying.',true)}}
+}
+const load=async()=>{while(loading)await loading;loading=pull().finally(()=>loading=null);return loading};
+draft.oninput=()=>{store(draft.value);sync()};
+draft.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}};
+$('save').onclick=save;$('find').oninput=draw;
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
+document.addEventListener('paste',e=>{const c=e.clipboardData,f=[...c.files];if(f.length&&!c.getData('text/plain')){e.preventDefault();addFiles(f)}});
+let depth=0;const over=v=>$('pad').classList.toggle('over',v),isF=e=>e.dataTransfer?.types.includes('Files');
+document.addEventListener('dragenter',e=>{if(isF(e)){depth++;over(true)}});
+document.addEventListener('dragleave',e=>{if(isF(e)&&--depth<=0){depth=0;over(false)}});
+document.addEventListener('dragover',e=>{if(isF(e))e.preventDefault()});
+document.addEventListener('drop',e=>{if(isF(e)){e.preventDefault();depth=0;over(false);addFiles([...e.dataTransfer.files])}});
+draft.value=store();sync();load();
+setInterval(()=>{if(!document.hidden&&!loading)load()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+addEventListener('hashchange',()=>location.reload());
+addEventListener('beforeunload',e=>{if(edit||busy)e.preventDefault()});
+}
+</script></body></html>
