@@ -10,11 +10,18 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffd21f,#1b1806);--ink:light-dark(#17150a,#fff6cf);--paper:light-dark(#fff,#2a260f);--soft:light-dark(#625c43,#c4ba8b);--line:light-dark(#17150a,#6d6433);--btn:light-dark(#17150a,#ffd21f);--on:light-dark(#fff,#17150a);--bad:light-dark(#b3200e,#ff9c8a);--link:light-dark(#0b4fc4,#9cc4ff)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+html{background:var(--bg)}body{margin:0;color:var(--ink);font:16px/1.55 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
 main{max-width:1000px;margin:auto;padding:clamp(20px,4vw,44px) max(16px,4vw) 64px}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 18px;letter-spacing:-.02em}
-button,.b{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#back{z-index:-1}#front{z-index:9}
+.top{justify-content:space-between;margin-bottom:22px;gap:16px}
+h1{font-size:clamp(25px,6.6vw,46px);line-height:1;margin:0;display:flex;flex-wrap:wrap;gap:8px .5em}
+h1 span{display:flex;gap:2px}
+h1 i{font-style:normal;font-weight:700;padding:.16em .2em;min-width:1.02em;text-align:center;color:var(--c);background:var(--p);rotate:var(--r);box-shadow:2px 3px 0 #0004;transition:rotate .25s,translate .25s}
+h1 i:hover{rotate:0deg;translate:0 -6px}
+#sound{background:var(--paper)}
+button,.b{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--line);background:none;color:inherit;cursor:pointer;transition:translate .1s,background .15s;display:inline-flex;align-items:center;text-decoration:none}
 button.main{background:var(--btn);color:var(--on);border-color:var(--btn);padding-inline:26px}
+button:active:not(:disabled){translate:0 3px}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid var(--link);outline-offset:2px}
 textarea,input[type=search]{font:inherit;color:inherit;width:100%;border:0;background:none;display:block}
@@ -29,9 +36,19 @@ textarea,input[type=search]{font:inherit;color:inherit;width:100%;border:0;backg
 .head{justify-content:space-between;margin-bottom:14px}
 h2{font-size:24px;margin:0}
 #find{width:min(100%,300px);min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
-#lock{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:20px}#lock label{display:block;font-weight:700;font-size:18px;margin-bottom:12px}#words{font:inherit;color:inherit;flex:1 1 240px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;background:none}#wrong{margin:12px 0 0;font-weight:500}
-#list{display:grid;gap:14px}
-article{padding:16px 18px 12px}
+#list{display:grid;gap:26px;padding-top:8px}
+article{padding:24px 18px 12px;position:relative;box-shadow:4px 5px 0 #0002}
+article::before{content:"";position:absolute;top:-11px;left:var(--x,42%);width:92px;height:24px;background:var(--tape,#ff9ecb);opacity:.88;rotate:var(--tilt,-3deg);clip-path:polygon(0 0,4% 25%,0 50%,4% 75%,0 100%,100% 100%,96% 75%,100% 50%,96% 25%,100% 0)}
+article.new{animation:stick .55s cubic-bezier(.2,1.5,.4,1)}
+article.gone{animation:crumple .38s ease-in forwards}
+article.hit{animation:hit .35s}
+button.did,button.did:hover{background:#1f7a3d;color:#fff;border-color:#1f7a3d}
+.stamp{position:absolute;right:20px;top:14px;padding:4px 16px;font-size:clamp(28px,6vw,40px);line-height:1.2;font-weight:700;color:#d92b12;background:#fff;border:4px solid #d92b12;border-radius:8px;rotate:-9deg;pointer-events:none;animation:stamp 1.5s forwards}
+@keyframes stick{from{opacity:0;transform:translateY(-70px) rotate(-7deg) scale(1.08)}}
+@keyframes crumple{40%{transform:scale(.7,.55) rotate(6deg);border-radius:40px}to{transform:translateY(60px) scale(.04) rotate(50deg);border-radius:50%;opacity:0}}
+@keyframes hit{40%{transform:translateY(4px) rotate(.5deg)}}
+@keyframes stamp{0%{opacity:0;transform:scale(2.6)}14%{opacity:1;transform:scale(.94)}20%,78%{opacity:1;transform:none}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;transition:none!important}.stamp{animation:hold 1.5s!important}@keyframes hold{0%,99%{opacity:1}to{opacity:0}}}
 .txt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:310px;overflow:hidden}
 .open .txt{max-height:none}
 a{color:var(--link)}article .b{color:inherit}
@@ -42,33 +59,118 @@ article textarea{min-height:180px;border:2px solid var(--line);border-radius:8px
 time{color:var(--soft);font-size:14px}
 #none{padding:36px 0;font-size:18px;margin:0}
 </style></head><body><main>
-<h1>My pasteboard</h1>
-<form id="lock" hidden><label for="words">Type your secret words to open your pasteboard</label>
-<div class="row"><input id="words" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="five words, with spaces"><button class="main">Open</button></div>
-<p id="wrong" class="bad" role="alert" hidden>Those words did not match. Check the spelling and try again.</p></form>
-<div id="app"><section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
+<canvas id="back" aria-hidden="true"></canvas><canvas id="front" aria-hidden="true"></canvas>
+<div class="row top"><h1 id="title" aria-label="My pasteboard">My pasteboard</h1><button id="sound" type="button" aria-pressed="true">Sound on</button></div>
+<section id="pad"><textarea id="draft" aria-label="Paste or type something" placeholder="Paste anything here: text, links, pictures, files"></textarea>
 <div class="row"><button id="pick" disabled>Add a file</button><button id="save" class="main" disabled>Save</button></div>
 <input id="file" type="file" multiple hidden></section>
 <p id="msg" role="status">Connecting…</p>
 <div class="row head"><h2 id="count">Saved</h2><input id="find" type="search" aria-label="Search saved items" placeholder="Search"></div>
-<div id="list"></div><p id="none" hidden></p></div>
+<div id="list"></div><p id="none" hidden></p>
 </main><script>
 {
 const $=i=>document.getElementById(i);
 const API='https://qjpwnioujfqwkjnhjbkk.supabase.co/functions/v1/board';
-// The secret after # is either words (any case, spaces or hyphens) or the older k=... form.
-const tidy=v=>v.trim().toLowerCase().split(/[^a-z]+/).filter(Boolean).join('-');
-let frag=location.hash.slice(1);try{frag=decodeURIComponent(frag)}catch{}
-const key=frag.startsWith('k=')?frag.slice(2):tidy(frag);
+if(location.hash)history.replaceState(null,'',location.pathname); // tidy up older secret links
+
+// ---------- Sound: everything is synthesised here, no audio files ----------
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const snd=(()=>{
+  let on=true,c,out,echo,noise,next=0,step=0,timer;
+  try{on=localStorage.getItem('sound')!=='off'}catch{}
+  const AC=window.AudioContext||window.webkitAudioContext;
+  function boot(){
+    if(!on||!AC||document.hidden)return;
+    if(!c){
+      c=new AC();out=c.createGain();out.gain.value=.55;
+      const lim=c.createDynamicsCompressor();out.connect(lim).connect(c.destination);
+      echo=c.createDelay(1);echo.delayTime.value=.53;const fb=c.createGain(),lp=c.createBiquadFilter();
+      fb.gain.value=.32;lp.frequency.value=1700;echo.connect(lp).connect(fb).connect(echo);fb.connect(out);
+      noise=c.createBuffer(1,c.sampleRate*2,c.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    }
+    if(c.state!=='running')c.resume().catch(()=>{});
+    if(!timer){next=c.currentTime+.15;timer=setInterval(tick,100)}
+  }
+  const env=(t,a,v,len)=>{const g=c.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+len);g.connect(out);return g};
+  function tone(f,t,len,v,type='sine',a=.006,to,wet){
+    const o=c.createOscillator(),g=env(t,a,v,len);o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len*.6);
+    o.connect(g);if(wet)g.connect(echo);o.start(t);o.stop(t+len+.05)}
+  function hiss(t,len,v,f,q=1,to){ // filtered noise reads as paper
+    const s=c.createBufferSource(),b=c.createBiquadFilter(),g=env(t,len*.25,v,len);s.buffer=noise;b.type='bandpass';b.Q.value=q;b.frequency.setValueAtTime(f,t);
+    if(to)b.frequency.exponentialRampToValueAtTime(to,t+len);s.connect(b).connect(g);s.start(t,Math.random()*1.5);s.stop(t+len+.05)}
+  const hz=n=>440*2**((n-69)/12);
+  const CH=[[53,60,64,69],[52,59,62,67],[50,57,60,65],[48,55,59,64]],TUNE=[72,74,76,79,81,84];
+  let at=2;
+  function tick(){ // slow craft-table loop: warm chords, marimba plucks, paper brushes
+    if(c.state!=='running')return;
+    if(next<c.currentTime)next=c.currentTime+.05;
+    while(next<c.currentTime+.5){
+      const s=step%16,ch=CH[(step>>4)%4],t=next;
+      if(s===0)ch.forEach((n,i)=>tone(hz(n),t+i*.03,5.6,.035,'triangle',.9));
+      if(s===0||s===10)tone(hz(ch[0]-12),t,1.1,.11);
+      if(s%4===2)hiss(t,.13,.022,5200,.8,2600);
+      if(s%8===4)hiss(t,.09,.03,1500,1.2);
+      if(s%2===0&&Math.random()<.5){at=Math.max(0,Math.min(5,at+Math.floor(Math.random()*3)-1));const f=hz(TUNE[at]);tone(f,t,.7,.05,'sine',.004,0,1);tone(f*4,t,.12,.012)}
+      next+=.3516;step++;
+    }
+  }
+  const FX={
+    copy(t){hiss(t,.1,.2,2400,1,6000);[76,81,88].forEach((n,i)=>tone(hz(n),t+.04+i*.07,.35,.14,'triangle',.004,0,1))},
+    save(t){hiss(t,.24,.3,900,.8,5200);tone(170,t+.2,.2,.4,'sine',.003,60);hiss(t+.2,.06,.25,1100)},
+    trash(t){for(let i=0;i<9;i++)hiss(t+i*.035+Math.random()*.02,.05,.16+Math.random()*.14,1500+Math.random()*3500,2);tone(120,t+.38,.16,.25,'sine',.004,50)},
+    tap(t){tone(520,t,.06,.08,'triangle',.002,300)},
+    key(t){hiss(t,.03,.07,2600+Math.random()*1800,2)},
+    oops(t){tone(220,t,.18,.14,'triangle',.005,170);tone(165,t+.15,.28,.14,'triangle',.005,120)}
+  };
+  const label=()=>{$('sound').textContent=on?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',on)};label();
+  const rest=()=>{clearInterval(timer);timer=0;c?.suspend().catch(()=>{})};
+  $('sound').onclick=()=>{on=!on;try{localStorage.setItem('sound',on?'on':'off')}catch{}label();on?boot():rest()};
+  // Browsers only allow sound after a tap or key press, so the music begins with the first one.
+  for(const e of['pointerup','touchend','keydown'])addEventListener(e,x=>{if(x.target.id!=='sound')boot()},{passive:true});
+  document.addEventListener('visibilitychange',()=>document.hidden?rest():c&&boot());
+  return{play(n){if(on&&c&&!document.hidden){try{FX[n](c.currentTime+.01)}catch{}}},get state(){return{on,run:c?.state,step}}};
+})();
+window.board={sound:()=>snd.state};
+
+// ---------- Visuals: drifting paper scraps behind, confetti in front ----------
+const fx=(()=>{
+  const B=$('back'),F=$('front'),b=B.getContext('2d'),f=F.getContext('2d'),COL=['#ffffff','#ff5a3c','#2f6bff','#ff9ecb','#ffffff','#ff8a1f'];
+  let W,H,bits=[],raf=0,last=0,mx=-999,my=-999;const R=(a,z)=>a+Math.random()*(z-a);
+  const scraps=Array.from({length:innerWidth<700?16:30},(_,i)=>({x:Math.random(),y:Math.random(),w:R(16,46),h:R(12,34),a:R(0,6),v:R(.1,.45),s:R(9,26),p:R(0,6),dx:0,dy:0,c:COL[i%6],cut:R(.6,1)}));
+  function fit(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;for(const[k,x]of[[B,b],[F,f]]){k.width=W*d;k.height=H*d;x.setTransform(d,0,0,d,0,0)}back(0)}
+  function back(dt){
+    b.clearRect(0,0,W,H);b.globalAlpha=.6;
+    for(const s of scraps){
+      s.p+=dt*.9;s.a+=dt*s.v;s.y+=dt*s.s/H;s.x+=dt*Math.sin(s.p)*.012;if(s.y>1.08){s.y=-.08;s.x=Math.random()}
+      const x=s.x*W+s.dx,y=s.y*H+s.dy,ex=x-mx,ey=y-my,q=Math.hypot(ex,ey)||1;
+      if(q<130){s.dx+=ex/q*(130-q)*dt*5;s.dy+=ey/q*(130-q)*dt*5;s.a+=dt*2}s.dx*=1-dt*.8;s.dy*=1-dt*.8;
+      b.save();b.translate(x,y);b.rotate(s.a);b.scale(1,.45+.55*Math.abs(Math.cos(s.p*.7)));b.fillStyle='#0002';b.fillRect(-s.w/2+3,-s.h/2+4,s.w,s.h);
+      b.fillStyle=s.c;b.beginPath();b.moveTo(-s.w/2,-s.h/2);b.lineTo(s.w/2,-s.h/2*s.cut);b.lineTo(s.w/2*s.cut,s.h/2);b.lineTo(-s.w/2,s.h/2);b.fill();b.restore()}
+  }
+  function frame(t){raf=0;const dt=Math.min((t-last)/1000,.05);last=t;back(dt);
+    f.clearRect(0,0,W,H);bits=bits.filter(p=>(p.life-=dt)>0);
+    for(const p of bits){p.vy+=900*dt;p.vx*=1-dt*1.5;p.x+=p.vx*dt;p.y+=p.vy*dt;p.a+=p.r*dt;f.save();f.globalAlpha=Math.min(1,p.life*2.5);f.translate(p.x,p.y);f.rotate(p.a);f.scale(1,Math.cos(p.a*1.7));f.fillStyle=p.c;f.fillRect(-p.w/2,-p.w/3,p.w,p.w*.66);f.restore()}
+    go()}
+  const go=()=>{if(!raf&&!document.hidden&&!calm.matches)raf=requestAnimationFrame(frame)};
+  addEventListener('resize',fit);addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+  document.addEventListener('pointerleave',()=>mx=-999);document.addEventListener('visibilitychange',go);calm.addEventListener('change',go);fit();go();
+  return{burst(n,node,power=1){if(calm.matches||!node)return;const k=node.getBoundingClientRect(),x=k.left+k.width/2,y=k.top+k.height/2;
+    for(let i=0;i<n;i++){const a=R(-Math.PI*.95,-Math.PI*.05),v=R(160,560)*power;bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,a:R(0,6),r:R(-9,9),w:R(7,15),c:COL[i%6],life:R(.8,1.5)})}if(bits.length>400)bits.splice(0,bits.length-400)}};
+})();
+{ // cut-out letter title
+  const P=[['#fff','#17150a'],['#17150a','#fff'],['#ff5a3c','#17150a'],['#2f6bff','#fff'],['#ff9ecb','#17150a']];let n=0;const h=$('title'),words=h.textContent.split(' ');h.textContent='';
+  for(const w of words){const g=el0('span');g.ariaHidden='true';for(const l of w){const i=el0('i');i.textContent=l;const[p,c]=P[(n*3)%5];i.style.cssText=`--p:${p};--c:${c};--r:${[-5,3,-2,6,-4,2,5][n%7]}deg`;g.append(i);n++}h.append(g)}
+  function el0(t){return document.createElement(t)}
+}
 const draft=$('draft'),list=$('list'),cards=new Map();
-let items=[],busy=false,ready=false,edit=null,msgT,rev='',full=0,loading=null,down=false;
+let items=[],busy=false,ready=false,edit=null,msgT,rev='',full=0,loading=null,down=false,drawn=false;
 async function api(body){
-  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-key':key},body:JSON.stringify(body)});
+  const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:j.error||'server'};return j;
 }
 const store=(v)=>{try{v===undefined?0:localStorage.setItem('draft',v);return localStorage.getItem('draft')||''}catch{return ''}};
 const say=(t,bad,keep)=>{clearTimeout(msgT);$('msg').textContent=t;$('msg').className=bad?'bad':'';if(!keep&&!bad)msgT=setTimeout(()=>$('msg').textContent='',4000)};
-const fail=e=>say(({key:'This link is not complete. Open your full secret link.',size:'That file is too big. The limit is 50 MB.',text:'That text is too long. The limit is about 5 million characters.'})[e?.code]||'That did not go through. Check your connection and try again.',true);
+const fail=e=>{snd.play('oops');say(({size:'That file is too big. The limit is 50 MB.',text:'That text is too long. The limit is about 5 million characters.'})[e?.code]||'That did not go through. Check your connection and try again.',true)};
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
 const btn=(x,f)=>{const b=el('button','',x);b.type='button';b.onclick=()=>f(b);return b};
 const sync=()=>{$('save').disabled=!ready||busy||!draft.value.trim();$('pick').disabled=!ready||busy};
@@ -76,7 +178,7 @@ const size=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/102
 async function save(){
   const raw=draft.value;if(!ready||busy||!raw.trim())return;
   busy=true;sync();say('Saving…',0,1);
-  try{await api({do:'add',text:raw});
+  try{await api({do:'add',text:raw});snd.play('save');fx.burst(34,$('save'));
     if(draft.value===raw){draft.value='';store('')}
     say('Saved');load()}
   catch(e){fail(e)}
@@ -91,18 +193,21 @@ async function addFiles(files){
     try{if(f.size>52428800)throw{code:'size'};
       const u=await api({do:'upload'}),type=f.type||'application/octet-stream';
       const p=await fetch(u.url,{method:'PUT',headers:{'content-type':type},body:f});if(!p.ok)throw{};
-      await api({do:'file',path:u.path,name:f.name||'Picture',type});n++}
+      await api({do:'file',path:u.path,name:f.name||'Picture',type});n++;snd.play('save');fx.burst(26,$('pick'))}
     catch(e){err=e}
   }
   busy=false;sync();if(n)load();err?fail(err):say(n>1?n+' files saved':'Saved');
 }
 const whole=async d=>d.long?(await api({do:'get',id:d.id})).body:d.text;
-async function copy(d){
+async function copy(d,b,a){
   try{ // Safari only allows a copy that starts inside the tap, so long text is handed over as a promise
     if(d.long&&window.ClipboardItem)await navigator.clipboard.write([new ClipboardItem({'text/plain':whole(d).then(t=>new Blob([t],{type:'text/plain'}))})]);
     else await navigator.clipboard.writeText(await whole(d));
-    say('Copied')}
-  catch{say('Copying did not work. Select the text and copy it by hand.',true)}
+  }catch{snd.play('oops');return say('Copying did not work. Select the text and copy it by hand.',true)}
+  say('Copied!');snd.play('copy');fx.burst(28,b,.8);
+  b.textContent='Copied!';b.classList.add('did');clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent='Copy';b.classList.remove('did')},1600);
+  a.querySelector('.stamp')?.remove();const s=el('div','stamp','Copied!');s.ariaHidden='true';s.onanimationend=()=>s.remove();a.append(s);
+  a.classList.remove('hit','new');void a.offsetWidth;a.classList.add('hit');
 }
 function links(box,t){
   let i=0;for(const m of t.matchAll(/https:\/\/[^\s<>"']+/g)){
@@ -111,7 +216,8 @@ function links(box,t){
   box.append(t.slice(i));
 }
 function card(id,d){
-  const a=el('article'),foot=el('div','row foot'),acts=el('div','row');
+  const a=el('article'),h=parseInt(id.slice(0,6),16)||0;a.style.cssText=`--x:${12+h%56}%;--tilt:${h%9-4}deg;--tape:${['#ff9ecb','#8fb4ff','#ff9a7a','#ffb84d'][h%4]}`;
+  const foot=el('div','row foot'),acts=el('div','row');
   if(edit?.id===id){
     const t=el('textarea');t.id='edit';t.setAttribute('aria-label','Edit saved text');t.value=edit.text;t.oninput=()=>{edit.text=t.value};
     acts.append(btn('Cancel',()=>{edit=null;redo(id)}),btn('Save changes',async b=>{
@@ -123,7 +229,7 @@ function card(id,d){
   if(d.text!=null){
     const x=el('div','txt');links(x,d.text+(d.long?'…':''));a.append(x);
     if(d.text.length>900||d.text.split('\n').length>12)acts.append(btn('Show all',async b=>{if(d.long)try{const t=await whole(d);x.textContent='';links(x,t);d={...d,text:t,long:false}}catch(e){return fail(e)}b.textContent=a.classList.toggle('open')?'Show less':'Show all'}));
-    acts.append(btn('Copy',()=>copy(d)));
+    acts.append(btn('Copy',b=>copy(d,b,a)));
     acts.append(btn('Edit',async()=>{let text;try{text=await whole(d)}catch(e){return fail(e)}const old=edit?.id;edit={id,text};if(old)redo(old);redo(id);$('edit').focus()}));
   }else if(/^image\//.test(d.type)){const g=el('img');g.src=url;g.alt=d.name;g.loading='lazy';a.append(g)}
   else if(/^video\//.test(d.type)){const v=el('video');v.src=url;v.controls=true;v.preload='metadata';a.append(v)}
@@ -133,7 +239,7 @@ function card(id,d){
   let t;acts.append(btn('Delete',async b=>{
     if(!t){b.textContent='Delete for good?';b.classList.add('bad');t=setTimeout(()=>{t=0;b.textContent='Delete';b.classList.remove('bad')},4000);return}
     clearTimeout(t);b.disabled=true;
-    try{await api({do:'delete',id});say('Deleted');load()}catch(e){b.disabled=false;t=0;b.textContent='Delete';fail(e)}}));
+    try{await api({do:'delete',id});say('Deleted');snd.play('trash');fx.burst(18,a,.6);a.classList.add('gone');setTimeout(load,360)}catch(e){b.disabled=false;t=0;b.textContent='Delete';fail(e)}}));
   const w=el('time','',new Date(d.at).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+(d.edited?', edited':'')+(d.size?' · '+size(d.size):''));
   foot.append(w,acts);a.append(foot);return a;
 }
@@ -142,7 +248,7 @@ function draw(){
   const q=$('find').value.trim().toLowerCase(),keep=new Set();let shown=0,prev=null;
   for(const{id,d,doc}of items){
     keep.add(id);let c=cards.get(id);
-    if(!c||(c.doc!==doc&&edit?.id!==id&&JSON.stringify(c.d)!==JSON.stringify(d))){const n=card(id,d);c?.n.remove();c={n,d};cards.set(id,c)}
+    if(!c||(c.doc!==doc&&edit?.id!==id&&JSON.stringify(c.d)!==JSON.stringify(d))){const n=card(id,d);if(!c&&drawn&&!edit)n.classList.add('new');c?.n.remove();c={n,d};cards.set(id,c)}
     c.doc=doc;
     const next=prev?prev.nextSibling:list.firstChild;if(next!==c.n)list.insertBefore(c.n,next);prev=c.n;
     c.n.hidden=!!q&&edit?.id!==id&&!((d.text||'')+' '+(d.name||'')).toLowerCase().includes(q);
@@ -150,16 +256,12 @@ function draw(){
   }
   for(const[id,c]of cards)if(!keep.has(id))cards.delete(id);
   while(prev?prev.nextSibling:list.firstChild)(prev?prev.nextSibling:list.firstChild).remove();
+  if(ready)drawn=true;
   $('count').textContent=items.length?`Saved (${items.length})`:'Saved';
   $('none').hidden=!ready||shown>0;$('none').textContent=q?'Nothing matches that search.':'Nothing saved yet. Your first paste will show up here.';
 }
 // Ask the server for changes; it answers "same" when nothing is new.
-function lock(){
-  if(!$('lock').hidden)return;
-  ready=false;sync();$('app').hidden=true;$('lock').hidden=false;$('wrong').hidden=!key;$('words').focus();
-}
 async function pull(){
-  if(!key)return lock();
   const fresh=Date.now()-full>6*36e5; // file links last a day, so renew them well before that
   try{const r=await api({do:'list',rev:fresh?'':rev});
     if(!r.same){rev=r.rev;full=Date.now();
@@ -167,16 +269,14 @@ async function pull(){
         if(x.preview!=null){d.text=x.preview;d.long=x.chars>20000}return{id:x.id,d,doc:d}})}
     if(!ready||down){ready=true;down=false;say('')}
     sync();draw()}
-  catch(e){if(e?.code==='key')return lock()
-    if(!down){down=true;say('Cannot reach your saved items right now. Still trying.',true)}}
+  catch(e){if(!down){down=true;say('Cannot reach your saved items right now. Still trying.',true)}}
 }
 const load=async()=>{while(loading)await loading;loading=pull().finally(()=>loading=null);return loading};
-draft.oninput=()=>{store(draft.value);sync()};
+draft.oninput=()=>{snd.play('key');store(draft.value);sync()};
 draft.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();save()}};
-$('lock').onsubmit=e=>{e.preventDefault();const w=tidy($('words').value);if(!w)return;
-  if(w===key)$('wrong').hidden=false;else location.hash=w};
 $('save').onclick=save;$('find').oninput=draw;
 $('pick').onclick=()=>$('file').click();
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!/^(Copy|Save|Delete for)/.test(b.textContent))snd.play('tap')},true);
 $('file').onchange=e=>{const f=[...e.target.files];e.target.value='';addFiles(f)};
 document.addEventListener('paste',e=>{const c=e.clipboardData,f=[...c.files];if(f.length&&!c.getData('text/plain')){e.preventDefault();addFiles(f)}});
 let depth=0;const over=v=>$('pad').classList.toggle('over',v),isF=e=>e.dataTransfer?.types.includes('Files');
@@ -185,9 +285,8 @@ document.addEventListener('dragleave',e=>{if(isF(e)&&--depth<=0){depth=0;over(fa
 document.addEventListener('dragover',e=>{if(isF(e))e.preventDefault()});
 document.addEventListener('drop',e=>{if(isF(e)){e.preventDefault();depth=0;over(false);addFiles([...e.dataTransfer.files])}});
 draft.value=store();sync();load();
-setInterval(()=>{if(!document.hidden&&!loading&&$('lock').hidden)load()},15000);
+setInterval(()=>{if(!document.hidden&&!loading)load()},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-addEventListener('hashchange',()=>location.reload());
 addEventListener('beforeunload',e=>{if(edit||busy)e.preventDefault()});
 }
 </script></body></html>
